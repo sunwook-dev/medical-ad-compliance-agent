@@ -120,5 +120,160 @@ def show_article(
     console.print(article.text)
 
 
+@app.command()
+def index_laws(
+    granularity: str = typer.Option(
+        "article", help="article | paragraph | item | all"
+    ),
+    collection: str | None = typer.Option(None, help="Qdrant collection name"),
+) -> None:
+    """Parse law JSON files and index into Qdrant."""
+    setup_logging()
+    s = get_settings()
+
+    console.print("[bold]medmkt index-laws[/bold]")
+
+    # 1. Parse
+    from medmkt.rag.ingestion.parse import parse_all
+
+    results = parse_all(s.laws_dir)
+    if not results:
+        console.print("[yellow]No law files to index.[/yellow]")
+        raise typer.Exit(0)
+
+    # 2. Chunk → nodes
+    from medmkt.rag.ingestion.chunking import build_nodes, build_nodes_flat
+
+    all_nodes = []
+    for law_name, articles in results.items():
+        if granularity == "all":
+            nodes = build_nodes(articles)
+        else:
+            nodes = build_nodes_flat(articles, granularity=granularity)
+        all_nodes.extend(nodes)
+        console.print(f"  • {law_name}: {len(nodes)} nodes ({granularity})")
+
+    console.print(f"[green]✓ Created {len(all_nodes)} nodes[/green]")
+
+    # 3. Qdrant connection
+    try:
+        from qdrant_client import QdrantClient
+        from llama_index.vector_stores.qdrant import QdrantVectorStore
+    except ImportError as e:
+        console.print(f"[red]✗[/red] Qdrant dependency missing: {e}")
+        raise typer.Exit(1)
+
+    col = collection or s.qdrant_collection
+    client = QdrantClient(url=s.qdrant_url, api_key=s.qdrant_api_key)
+
+    from medmkt.rag.retrieval.indexer import get_or_create_collection
+
+    get_or_create_collection(client, col)
+    vector_store = QdrantVectorStore(client=client, collection_name=col)
+
+    # 4. Embedding model + indexing
+    from medmkt.rag.retrieval.embedder import get_embed_model
+    from medmkt.rag.retrieval.indexer import LawIndexer
+
+    console.print("[dim]Loading embedding model (BAAI/bge-m3)...[/dim]")
+    embed_model = get_embed_model(s)
+    indexer = LawIndexer(embed_model=embed_model, vector_store=vector_store)
+    indexer.build_index(all_nodes)
+
+    console.print(
+        f"[green]✓[/green] Indexed {len(all_nodes)} nodes → {col}"
+    )
+
+
+@app.command()
+def search(
+    query: str = typer.Argument(..., help="Search query"),
+    top_k: int = typer.Option(5, help="Number of results"),
+    law_name: str | None = typer.Option(None, help="Filter by law name"),
+    granularity: str | None = typer.Option(None, help="article | paragraph | item"),
+    bm25_only: bool = typer.Option(False, help="BM25 only (no dense/reranker)"),
+) -> None:
+    """Search indexed laws with hybrid retrieval."""
+    setup_logging()
+    s = get_settings()
+
+    # 1. Load nodes for BM25 (always needed)
+    from medmkt.rag.ingestion.parse import parse_all
+    from medmkt.rag.ingestion.chunking import build_nodes
+
+    results = parse_all(s.laws_dir)
+    if not results:
+        console.print("[red]✗[/red] No law files found. Run 'medmkt fetch-laws' first.")
+        raise typer.Exit(1)
+
+    all_articles = [a for arts in results.values() for a in arts]
+    nodes = build_nodes(all_articles)
+
+    from medmkt.rag.retrieval.searcher import BM25Backend, HybridRetriever
+
+    bm25 = BM25Backend(nodes)
+    dense_backend = None
+
+    # 2. Optional: Dense + Reranker
+    if not bm25_only:
+        try:
+            from qdrant_client import QdrantClient
+            from llama_index.vector_stores.qdrant import QdrantVectorStore
+            from llama_index.core import VectorStoreIndex
+            from llama_index.core.storage.storage_context import StorageContext
+            from medmkt.rag.retrieval.embedder import get_embed_model
+            from medmkt.rag.retrieval.searcher import DenseBackend, FlagReranker
+
+            client = QdrantClient(url=s.qdrant_url, api_key=s.qdrant_api_key)
+            vector_store = QdrantVectorStore(
+                client=client, collection_name=s.qdrant_collection
+            )
+            storage_ctx = StorageContext.from_defaults(vector_store=vector_store)
+            embed_model = get_embed_model(s)
+            index = VectorStoreIndex.from_vector_store(
+                vector_store, embed_model=embed_model  # type: ignore[arg-type]
+            )
+            dense_backend = DenseBackend(index=index, embed_model=embed_model)
+
+            # Try reranker
+            reranker = None
+            try:
+                reranker = FlagReranker(
+                    model_name=s.reranker_model, hf_home=s.hf_home
+                )
+            except Exception:  # noqa: BLE001
+                pass
+        except Exception as e:  # noqa: BLE001
+            console.print(f"[yellow]Qdrant unavailable, BM25 only: {e}[/yellow]")
+            reranker = None
+    else:
+        reranker = None
+
+    # 3. Search
+    filters: dict[str, str] = {}
+    if law_name:
+        filters["law_name"] = law_name
+    if granularity:
+        filters["granularity"] = granularity
+
+    retriever = HybridRetriever(
+        bm25=bm25,
+        dense=dense_backend,
+        reranker=reranker,
+    )
+    hits = retriever.retrieve(query, top_k=top_k, filters=filters or None)
+
+    # 4. Display results
+    console.print(f"\n[bold]검색: {query!r}[/bold] (결과 {len(hits)}건)\n")
+    for i, nws in enumerate(hits, 1):
+        meta = nws.node.metadata
+        citation = meta.get("citation", "?")
+        gran = meta.get("granularity", "?")
+        score = f"{nws.score:.4f}" if nws.score is not None else "N/A"
+        console.print(f"[{i}] [bold]{citation}[/bold] ({gran}) score={score}")
+        snippet = nws.node.text[:120].replace("\n", " ")
+        console.print(f"    {snippet}…\n")
+
+
 if __name__ == "__main__":
     app()
