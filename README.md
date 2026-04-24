@@ -1,111 +1,137 @@
-# Medical Marketing AI Assistant
+# 의료 마케팅 AI 어시스턴트 (Medical Marketing AI Assistant)
 
-> Korean medical/beauty advertising **compliance checker** + **ad creative generator**, built as a
-> portfolio project targeting **TechLabs** (digital healthcare AdTech).
-> Stack: LangGraph multi-agent + LlamaIndex hierarchical RAG + HuggingFace Korean embeddings +
-> Ollama local inference + cloud LLM fallback + self-critic loop.
+> 한국 의료/미용 광고 **규제 준수 검사기** + **광고 크리에이티브 생성기**.
+> **TechLabs**(디지털 헬스케어 AdTech) 입사를 목표로 제작한 포트폴리오 프로젝트.
+> 스택: LangGraph 멀티 에이전트 + LlamaIndex 계층적 RAG + HuggingFace 한국어 임베딩 +
+> Ollama 로컬 추론 + 클라우드 LLM 폴백 + 자기 비평(self-critic) 루프.
 
-Status: **W1 / 12 — scaffolding**. FastAPI, settings, schemas, data-source client, Docker, tests all green.
-Real agents and RAG land from W3 onward.
+상태: **W2 / 12 — 법령 수집·파싱·청킹**. FastAPI, 설정, 스키마, 데이터 소스 클라이언트, Docker, 테스트 모두 정상.
+실제 에이전트와 RAG는 W3부터 투입됩니다.
 
 ---
 
-## Quick start on a fresh laptop
+## 새 노트북에서 빠른 시작
 
-### 0. Prerequisites
+### 0. 사전 준비물
 
-Install once on any machine:
+어느 머신에서든 한 번만 설치:
 
 - [uv](https://docs.astral.sh/uv/) — `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- Docker Desktop (or Docker Engine on Linux)
+- Docker Desktop (Linux는 Docker Engine)
 - Git
 
-That is all. Python is pulled by `uv` automatically (pinned in `.python-version`).
+이게 전부입니다. Python은 `uv`가 자동으로 가져옵니다 (`.python-version`에 버전 고정).
 
-### 1. Clone and configure
+### 1. 클론 & 환경 설정
 
 ```bash
 git clone <your-remote-url> medmkt && cd medmkt
 cp .env.example .env
-# edit .env: at minimum set LAW_API_OC (register at https://open.law.go.kr/)
+# .env 편집: 최소한 LAW_API_OC 설정 (https://open.law.go.kr/ 가입 필요)
 ```
 
-### 2. Choose a path
+### 2. 실행 방법 선택
 
-#### Path A — local venv (fastest feedback loop)
+#### 방법 A — 로컬 venv (가장 빠른 개발 사이클)
 
 ```bash
-make install           # uv venv + editable install
-make test              # smoke tests
-make dev               # FastAPI on http://localhost:8000
+make install           # uv venv 생성 + editable 설치
+make test              # 스모크 테스트
+make dev               # http://localhost:8000 에서 FastAPI 실행
 ```
 
-Open http://localhost:8000/docs for the Swagger UI.
+http://localhost:8000/docs 에서 Swagger UI를 확인하세요.
 
-#### Path B — containers (matches prod, same on any OS)
+#### 방법 B — 컨테이너 (프로덕션과 동일 환경, OS 독립적)
 
 ```bash
-make docker-up         # api + qdrant
-make docker-up-all     # + ollama (pulls ~5GB on first run)
+make docker-up         # api + qdrant 기동
+make docker-up-all     # + ollama 포함 (첫 실행 시 ~5GB 다운로드)
 make docker-logs
 ```
 
 ---
 
-## Repo layout
+## CLI 사용법
+
+설치 후 `medmkt` 커맨드를 사용할 수 있습니다:
+
+```bash
+medmkt info                          # 런타임 설정 확인
+medmkt fetch-laws                    # law.go.kr에서 대상 법령 수집
+medmkt parse-laws                    # 파싱 결과 요약 (조문 개수 등)
+medmkt show-article 의료법 제56조    # 특정 조문을 전체 맥락과 함께 출력
+```
+
+---
+
+## 저장소 구조
 
 ```
 medmkt/
 ├── apps/
-│   ├── api/                 # FastAPI server (inspect / generate endpoints)
-│   └── web/                 # (reserved) Next.js demo UI — W10
+│   ├── api/                 # FastAPI 서버 (inspect / generate 엔드포인트)
+│   └── web/                 # (예약) Next.js 데모 UI — W10
 ├── src/medmkt/
-│   ├── agents/              # LangGraph agents — W5-W8
-│   ├── config/              # pydantic-settings Settings
-│   ├── data_sources/        # law.go.kr client, ad-screening scrapers
+│   ├── agents/              # LangGraph 에이전트 — W5-W8
+│   ├── config/              # pydantic-settings 기반 Settings
+│   ├── data_sources/        # law.go.kr 클라이언트, 광고 심의 스크레이퍼
 │   ├── rag/
-│   │   ├── ingestion/       # fetch + chunk + index
-│   │   └── retrieval/       # hybrid search (BM25 + dense + reranker)
+│   │   ├── ingestion/       # 수집 + 청킹 + 인덱싱 (parse.py, chunking.py)
+│   │   └── retrieval/       # 하이브리드 검색 (BM25 + dense + 리랭커)
 │   ├── schemas/             # LawArticle, RegulationCase, ViolationReport
-│   └── utils/               # structlog setup, helpers
+│   └── utils/               # structlog 셋업, 헬퍼
 ├── data/
-│   ├── laws/                # raw law JSON (gitignored)
-│   ├── cases/               # scraped violation cases (gitignored)
-│   └── benchmarks/          # 100-item eval set (committed)
-├── eval/                    # benchmark runners + reports
-├── infra/                   # Dockerfile, Fly config (later)
-├── tests/
+│   ├── laws/                # 원본 법령 JSON (gitignore)
+│   ├── cases/               # 수집한 위반 사례 (gitignore)
+│   └── benchmarks/          # 100문항 평가셋 (커밋됨)
+├── docs/                    # 아키텍처·테스팅·이식성 문서
+├── eval/                    # 벤치마크 실행기 + 리포트
+├── infra/                   # Dockerfile, Fly 설정 (추후)
+├── tests/                   # pytest 단위·통합 테스트
 ├── scripts/
+├── CLAUDE.md                # Claude Code 작업 가이드
 └── pyproject.toml
 ```
 
-Everything large, downloadable, or secret is gitignored. The repo is small and portable —
-cloning on a new machine and running `make install` reproduces the full dev environment.
+큰 파일, 다운로드 가능한 것, 비밀 정보는 모두 gitignore 처리되어 있습니다. 저장소 자체는 작고 이식성이 높아
+새 머신에서 클론 후 `make install`만 실행하면 전체 개발 환경이 재현됩니다.
 
-## Moving between laptops
+## 개발 철학: 하네스 엔지니어링
 
-1. `git push` from the old machine.
-2. On the new machine: install uv + Docker, clone, copy `.env`, `make install`, `make test`.
-3. For LLM state (Ollama models, HF embeddings) — these are cached under `models_cache/` and
-   `~/.ollama/`, both gitignored. On first run they'll redownload. No project code changes needed.
+본 프로젝트는 **하네스 엔지니어링(harness engineering)** 원칙을 따릅니다:
 
-Secrets travel only in `.env`; the rest is reproducible from Git.
+- **의존성 주입** — 외부 의존성(HTTP 클라이언트, DB, LLM)은 생성자로 주입하여 mock 교체 가능
+- **관심사 분리** — 비즈니스 로직과 CLI/API 레이어 분리
+- **테스트 더블** — `AsyncMock`, `MagicMock`, `@patch`로 외부 I/O 없이 테스트
+- **픽스처 공유** — `tests/conftest.py`에 공통 테스트 데이터 집중
 
-## Roadmap
+자세한 내용은 [docs/testing.md](docs/testing.md)와 [CLAUDE.md](CLAUDE.md) 참조.
 
-- [x] W1 — scaffolding (this commit)
-- [ ] W2 — law fetch + hierarchical chunking
-- [ ] W3 — hybrid retriever (BM25 + bge-m3 + reranker)
-- [ ] W4 — retrieval eval
-- [ ] W5 — Violation Detector agent
-- [ ] W6 — Rewriter + Self-Critic loop
-- [ ] W7 — Persona + Copy Generator (sub project)
-- [ ] W8 — Full LangGraph workflow
-- [ ] W9 — 100-item benchmark, F1 + citation accuracy
-- [ ] W10 — Web UI
-- [ ] W11 — Deploy + demo video
-- [ ] W12 — Portfolio deck + blog post
+## 노트북 간 환경 이전
 
-## License
+1. 기존 머신에서 `git push`.
+2. 새 머신에서: uv + Docker 설치 → 클론 → `.env` 복사 → `make install` → `make test`.
+3. LLM 상태(Ollama 모델, HF 임베딩) — `models_cache/`와 `~/.ollama/`에 캐시되며 둘 다 gitignore.
+   첫 실행 시 재다운로드되지만 프로젝트 코드 변경은 필요 없습니다.
+
+비밀 정보는 오직 `.env`로만 이동하며, 나머지는 Git에서 완전히 재현됩니다.
+
+## 로드맵
+
+- [x] W1 — 스캐폴딩
+- [x] W2 — 법령 수집 + 계층적 청킹
+- [ ] W3 — 하이브리드 리트리버 (BM25 + bge-m3 + 리랭커)
+- [ ] W4 — 검색 품질 평가
+- [ ] W5 — 위반 탐지(Violation Detector) 에이전트
+- [ ] W6 — 재작성기(Rewriter) + 자기 비평(Self-Critic) 루프
+- [ ] W7 — 페르소나 + 카피 생성기 (서브 프로젝트)
+- [ ] W8 — 전체 LangGraph 워크플로
+- [ ] W9 — 100문항 벤치마크, F1 + 인용 정확도
+- [ ] W10 — 웹 UI
+- [ ] W11 — 배포 + 데모 영상
+- [ ] W12 — 포트폴리오 덱 + 블로그 포스트
+
+## 라이선스
 
 MIT

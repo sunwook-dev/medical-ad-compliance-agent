@@ -30,11 +30,13 @@ class LawGoKrClient:
         oc: str | None = None,
         base_url: str | None = None,
         timeout: float = 30.0,
+        client: httpx.AsyncClient | None = None,
     ) -> None:
         settings = get_settings()
         self.oc = oc or settings.law_api_oc
         self.base_url = base_url or settings.law_api_base
-        self._client = httpx.AsyncClient(timeout=timeout)
+        self._client = client or httpx.AsyncClient(timeout=timeout)
+        self._owns_client = client is None
         if not self.oc:
             logger.warning(
                 "LAW_API_OC not set — requests will fail. "
@@ -42,7 +44,8 @@ class LawGoKrClient:
             )
 
     async def aclose(self) -> None:
-        await self._client.aclose()
+        if self._owns_client:
+            await self._client.aclose()
 
     async def __aenter__(self) -> LawGoKrClient:
         return self
