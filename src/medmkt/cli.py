@@ -384,5 +384,86 @@ def eval_retrieval(
         console.print(f"\n[green]✓[/green] Saved {name} report: {saved_path}")
 
 
+@app.command()
+def check_ad(
+    copy: str = typer.Argument(..., help="검토할 광고 문구"),
+    category: str | None = typer.Option(None, "--category", "-c", help="제품 카테고리 (medical/medical_device/cosmetic)"),
+    top_k: int = typer.Option(10, "--top-k", help="검색 결과 수"),
+    json_output: bool = typer.Option(False, "--json", help="JSON 형식으로 출력"),
+) -> None:
+    """광고 문구의 의료법 준수 여부를 검토합니다."""
+    setup_logging()
+    import time
+    import json as json_module
+
+    console.print(f"[bold]검토 중:[/bold] {copy!r}\n")
+
+    start = time.time()
+
+    try:
+        from medmkt.agents.graph import get_compiled_graph
+
+        graph = get_compiled_graph()
+
+        initial_state = {"ad_copy": copy, "product_category": category or "unknown"}
+
+        result = graph.invoke(initial_state)
+
+    except Exception as e:
+        console.print(f"[red]✗ 오류:[/red] {e}")
+        raise typer.Exit(1)
+
+    elapsed_ms = int((time.time() - start) * 1000)
+
+    if json_output:
+        report = result.get("report", {})
+        console.print(json_module.dumps(report, ensure_ascii=False, indent=2))
+        return
+
+    # Rich 출력
+    _print_check_result(result, elapsed_ms, console)
+
+
+def _print_check_result(result: dict, elapsed_ms: int, console: Console) -> None:
+    """Pretty-print check result with Rich formatting."""
+    report = result.get("report", {})
+    verdict = report.get("overall_verdict", "unknown")
+
+    verdict_color = {"pass": "green", "warn": "yellow", "fail": "red"}.get(verdict, "gray")
+    verdict_text = {
+        "pass": "PASS ✓",
+        "warn": "WARN ⚠",
+        "fail": "FAIL ✗",
+    }.get(verdict, "?")
+
+    console.print(f"[{verdict_color}]{verdict_text}[/{verdict_color}] ({elapsed_ms}ms)\n")
+    console.print(f"원본 문구: {report.get('copy', '')!r}\n")
+
+    findings = report.get("findings", [])
+    if findings:
+        console.print(f"[red]위반 항목 {len(findings)}개[/red]:\n")
+        for i, finding in enumerate(findings, 1):
+            severity_color = {
+                "high": "red",
+                "medium": "yellow",
+                "low": "cyan",
+            }.get(finding.get("severity", ""), "gray")
+            console.print(
+                f"[{i}] [{severity_color}]{finding.get('severity', '?').upper()}[/{severity_color}] "
+                f"— {finding.get('article_citation', '?')}"
+            )
+            console.print(f"    구절: {finding.get('span', '')!r}")
+            console.print(f"    이유: {finding.get('rationale', '')}")
+            if finding.get("suggested_fix"):
+                console.print(f"    제안: {finding.get('suggested_fix')!r}")
+            console.print()
+    else:
+        console.print("[green]문제 없음[/green] — 법령 위반 항목이 발견되지 않았습니다.\n")
+
+    rewritten = report.get("rewritten_copy")
+    if rewritten:
+        console.print(f"[bold]수정된 문구:[/bold]\n{rewritten}\n")
+
+
 if __name__ == "__main__":
     app()
