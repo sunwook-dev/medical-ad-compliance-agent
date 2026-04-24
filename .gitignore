@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.manifest
+*.spec
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# uv / pip
+.uv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+
+# Data (large / fetched) — keep structure, ignore contents
+data/laws/*.json
+data/laws/*.xml
+data/cases/*.json
+data/cases/*.html
+data/cases/raw/
+data/benchmarks/_scratch/
+!data/**/.gitkeep
+!data/benchmarks/*.yaml
+!data/benchmarks/*.json
+
+# Vector stores / caches
+.cache/
+qdrant_storage/
+chroma_db/
+models_cache/
+huggingface_cache/
+.ollama/
+
+# Logs
+logs/
+*.log
+
+# Eval artifacts
+eval/reports/*.html
+eval/reports/*.csv
+eval/reports/runs/
+
+# Docker
+.docker/
+
+# OS
+Thumbs.db
+ehthumbs.db
