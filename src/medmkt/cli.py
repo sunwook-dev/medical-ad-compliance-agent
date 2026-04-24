@@ -275,5 +275,114 @@ def search(
         console.print(f"    {snippet}…\n")
 
 
+@app.command()
+def eval_retrieval(
+    k: int = typer.Option(10, help="Top-k cutoff for metrics"),
+    bm25_only: bool = typer.Option(False, help="Evaluate BM25 only (no hybrid)"),
+    benchmark: str = typer.Option(
+        "data/benchmarks/retrieval_eval.json",
+        help="Path to benchmark file"
+    ),
+    output_dir: str = typer.Option("eval/reports", help="Output directory for JSON reports"),
+) -> None:
+    """Evaluate retrieval quality on benchmark queries."""
+    setup_logging()
+    from pathlib import Path
+
+    s = get_settings()
+
+    # 1. Load benchmark queries
+    bench_path = Path(benchmark)
+    if not bench_path.exists():
+        console.print(f"[red]✗[/red] Benchmark not found: {benchmark}")
+        raise typer.Exit(1)
+
+    from eval.loader import load_eval_dataset
+    try:
+        queries = load_eval_dataset(bench_path)
+    except Exception as e:
+        console.print(f"[red]✗[/red] Failed to load benchmark: {e}")
+        raise typer.Exit(1)
+
+    console.print(f"[bold]Evaluation: {len(queries)} queries[/bold]")
+
+    # 2. Parse laws and build nodes
+    from medmkt.rag.ingestion.parse import parse_all
+    from medmkt.rag.ingestion.chunking import build_nodes
+
+    results = parse_all(s.laws_dir)
+    if not results:
+        console.print("[red]✗[/red] No law files found. Run 'medmkt fetch-laws' first.")
+        raise typer.Exit(1)
+
+    all_articles = [a for arts in results.values() for a in arts]
+    nodes = build_nodes(all_articles)
+    console.print(f"  • Loaded {len(nodes)} nodes from {len(results)} laws")
+
+    # 3. Instantiate BM25
+    from medmkt.rag.retrieval.searcher import BM25Backend, HybridRetriever
+
+    bm25 = BM25Backend(nodes)
+    retrievers = {"bm25": bm25}
+
+    # 4. Optional: Hybrid retriever
+    if not bm25_only:
+        try:
+            from qdrant_client import QdrantClient
+            from llama_index.vector_stores.qdrant import QdrantVectorStore
+            from llama_index.core import VectorStoreIndex
+            from llama_index.core.storage.storage_context import StorageContext
+            from medmkt.rag.retrieval.embedder import get_embed_model
+            from medmkt.rag.retrieval.searcher import DenseBackend, FlagReranker
+
+            client = QdrantClient(url=s.qdrant_url, api_key=s.qdrant_api_key)
+            vector_store = QdrantVectorStore(
+                client=client, collection_name=s.qdrant_collection
+            )
+            storage_ctx = StorageContext.from_defaults(vector_store=vector_store)
+            embed_model = get_embed_model(s)
+            index = VectorStoreIndex.from_vector_store(
+                vector_store, embed_model=embed_model  # type: ignore[arg-type]
+            )
+            dense_backend = DenseBackend(index=index, embed_model=embed_model)
+
+            reranker = None
+            try:
+                reranker = FlagReranker(
+                    model_name=s.reranker_model, hf_home=s.hf_home
+                )
+            except Exception:  # noqa: BLE001
+                pass
+
+            hybrid = HybridRetriever(
+                bm25=bm25,
+                dense=dense_backend,
+                reranker=reranker,
+            )
+            retrievers["hybrid"] = hybrid
+            console.print("  • Initialized hybrid retriever")
+        except Exception as e:  # noqa: BLE001
+            console.print(f"[yellow]  • Qdrant unavailable: {e}[/yellow]")
+
+    # 5. Run evaluation
+    from eval.runner import compare_retrievers, save_report, print_report
+
+    console.print(f"\n[bold]Evaluating {len(retrievers)} retriever(s) at k={k}[/bold]\n")
+
+    reports = compare_retrievers(retrievers, queries, nodes, k=k)
+
+    # 6. Print reports
+    for name, report in reports.items():
+        print_report(report, console)
+
+    # 7. Save reports
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    for name, report in reports.items():
+        saved_path = save_report(report, out_path)
+        console.print(f"\n[green]✓[/green] Saved {name} report: {saved_path}")
+
+
 if __name__ == "__main__":
     app()

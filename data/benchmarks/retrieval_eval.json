@@ -1,0 +1,102 @@
+{
+  "version": "1.0",
+  "description": "의료법 fixture(제1조·제56조·제56조의2) 기반 미니 검색 평가 벤치마크 (W4). 노드 10개 대상. easy/medium/hard 난이도 분류.",
+  "queries": [
+    {
+      "query_id": "q001",
+      "query": "의료광고 금지 규정",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "article",
+      "difficulty": "easy",
+      "notes": "핵심 키워드 '의료광고' + '금지'가 제56조 조문에 직접 등장. BM25 강점."
+    },
+    {
+      "query_id": "q002",
+      "query": "신의료기술에 관한 광고 허용 여부",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "item",
+      "difficulty": "easy",
+      "notes": "제56조 제2항 제1호 '평가를 받지 아니한 신의료기술에 관한 광고' 직접 지칭."
+    },
+    {
+      "query_id": "q003",
+      "query": "의료광고 사전 심의 절차",
+      "relevant_article_nos": ["제56조의2"],
+      "relevant_granularity": "article",
+      "difficulty": "easy",
+      "notes": "제56조의2 제목 '의료광고의 심의' 및 내용 '심의'와 직접 매핑."
+    },
+    {
+      "query_id": "q004",
+      "query": "치료 경험담을 활용한 광고 규제",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "item",
+      "difficulty": "easy",
+      "notes": "제56조 제2항 제2호 '치료경험담' 직접 지칭."
+    },
+    {
+      "query_id": "q005",
+      "query": "의료법의 목적과 보호 대상",
+      "relevant_article_nos": ["제1조"],
+      "relevant_granularity": "article",
+      "difficulty": "easy",
+      "notes": "제1조 '목적' 조문 직접 매칭."
+    },
+    {
+      "query_id": "q006",
+      "query": "의료인이 아닌 자의 광고 규제",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "paragraph",
+      "difficulty": "medium",
+      "notes": "제56조 제1항 '의료인이 아닌 자'. 문장 구조는 다르나 주체와 제약이 의미적으로 일치."
+    },
+    {
+      "query_id": "q007",
+      "query": "다른 병원과의 의료 서비스 비교 광고",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "item",
+      "difficulty": "medium",
+      "notes": "제56조 제2항 제4호 '다른 의료인등과 비교하는 내용'. '병원' vs '의료인' 개념 수준 차이."
+    },
+    {
+      "query_id": "q008",
+      "query": "보건복지부장관의 광고 관련 권한",
+      "relevant_article_nos": ["제56조의2"],
+      "relevant_granularity": "paragraph",
+      "difficulty": "medium",
+      "notes": "제56조의2 제1항 '보건복지부장관의 심의'. 권한 주체 진입 포인트."
+    },
+    {
+      "query_id": "q009",
+      "query": "허위 또는 과장 광고 금지 조항",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "item",
+      "difficulty": "medium",
+      "notes": "제56조 제2항 제3호 '거짓된 내용'. '허위·과장' vs '거짓' 어휘 매핑 필요."
+    },
+    {
+      "query_id": "q010",
+      "query": "국민 건강 보호를 위한 의료 광고 규제 체계",
+      "relevant_article_nos": ["제1조", "제56조", "제56조의2"],
+      "relevant_granularity": "any",
+      "difficulty": "hard",
+      "notes": "법의 목적·광고 금지·심의를 종합하는 멀티-아티클 쿼리. 'any' granularity 사용."
+    },
+    {
+      "query_id": "q011",
+      "query": "광고 심의 없이 의료 서비스 홍보 가능한가",
+      "relevant_article_nos": ["제56조의2"],
+      "relevant_granularity": "article",
+      "difficulty": "hard",
+      "notes": "부정 질문 형태. '미리 심의를 받아야 한다'는 의무를 부정문으로 우회 표현."
+    },
+    {
+      "query_id": "q012",
+      "query": "의료인이 할 수 없는 광고의 종류",
+      "relevant_article_nos": ["제56조"],
+      "relevant_granularity": "paragraph",
+      "difficulty": "hard",
+      "notes": "제56조 제2항 전체 포괄. paragraph 레벨 정답 - 4개 호(제1~4호) 열거형 금지 광고."
+    }
+  ]
+}
