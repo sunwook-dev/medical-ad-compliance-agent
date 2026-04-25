@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Callable, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
 from medmkt.agents.prompts import (
+    CLASSIFICATION_SYSTEM,
+    CLASSIFICATION_USER,
     REVISION_SYSTEM,
     REVISION_USER,
     VIOLATION_ANALYSIS_SYSTEM,
@@ -15,7 +18,9 @@ from medmkt.agents.prompts import (
     format_violations_summary,
 )
 from medmkt.agents.state import AgentState
-from medmkt.schemas.regulation import Severity, ViolationFinding
+from medmkt.schemas.regulation import ViolationFinding
+
+_MAX_REWRITES = 3
 
 
 @runtime_checkable
@@ -39,6 +44,14 @@ class LLMClient(Protocol):
         """Return a new LLMClient with structured output enabled."""
 
 
+class ClassificationResult(BaseModel):
+    """Structured output from category classification LLM call."""
+
+    product_category: str
+    confidence: str
+    reasoning: str
+
+
 class AnalysisResult(BaseModel):
     """Structured output from violation analysis LLM call."""
 
@@ -47,15 +60,54 @@ class AnalysisResult(BaseModel):
     violations: list[ViolationFinding]
 
 
-def make_retrieve_node(retriever: RetrieverProtocol) -> Callable[[AgentState], dict]:
-    """Factory: create retrieve node with injected retriever.
+def make_classify_node(llm: LLMClient) -> Callable[[AgentState], dict]:
+    """Factory: create category classifier node.
 
-    Args:
-        retriever: Retriever instance (HybridRetriever, BM25Backend, or Mock).
-
-    Returns:
-        Node function for StateGraph.
+    Skips classification if product_category is already set to a known value.
     """
+
+    _known_categories = {"medical", "medical_device", "cosmetic", "health_food"}
+
+    def classify(state: AgentState) -> dict:
+        """Auto-classify product category from ad copy."""
+        existing = state.get("product_category", "unknown")
+        if existing in _known_categories:
+            return {}
+
+        ad_copy = state.get("ad_copy", "")
+        if not ad_copy:
+            return {"product_category": "unknown"}
+
+        messages = [
+            {"role": "system", "content": CLASSIFICATION_SYSTEM},
+            {"role": "user", "content": CLASSIFICATION_USER.format(ad_copy=ad_copy)},
+        ]
+
+        try:
+            response = llm.invoke(messages)
+            raw = response.content.strip() if hasattr(response, "content") else str(response).strip()
+
+            # Strip markdown code fences if present
+            if "```json" in raw:
+                raw = raw.split("```json", 1)[1].split("```", 1)[0]
+            elif "```" in raw:
+                raw = raw.split("```", 1)[1].split("```", 1)[0]
+
+            data = json.loads(raw.strip())
+            category = data.get("product_category", "unknown")
+
+            if category not in _known_categories:
+                category = "unknown"
+
+            return {"product_category": category}
+        except Exception as e:
+            return {"product_category": "unknown", "error": f"분류 실패: {e}"}
+
+    return classify
+
+
+def make_retrieve_node(retriever: RetrieverProtocol) -> Callable[[AgentState], dict]:
+    """Factory: create retrieve node with injected retriever."""
 
     def retrieve(state: AgentState) -> dict:
         """Retrieve regulations related to ad copy."""
@@ -96,14 +148,7 @@ def make_retrieve_node(retriever: RetrieverProtocol) -> Callable[[AgentState], d
 
 
 def make_analyze_node(llm: LLMClient) -> Callable[[AgentState], dict]:
-    """Factory: create analyze node with injected LLM.
-
-    Args:
-        llm: LLM client (ChatOpenAI, ChatOllama, or Mock).
-
-    Returns:
-        Node function for StateGraph.
-    """
+    """Factory: create analyze node with injected LLM."""
 
     def analyze(state: AgentState) -> dict:
         """Analyze retrieved regulations for violations."""
@@ -144,26 +189,25 @@ def make_analyze_node(llm: LLMClient) -> Callable[[AgentState], dict]:
 def make_rewrite_node(llm: LLMClient) -> Callable[[AgentState], dict]:
     """Factory: create rewrite node with injected LLM.
 
-    Args:
-        llm: LLM client for revision generation.
-
-    Returns:
-        Node function for StateGraph.
+    On retry (self_critic_is_violation=True), rewrites the previous rewritten_copy
+    using self_critic_violations instead of the original violations.
     """
 
     def rewrite(state: AgentState) -> dict:
         """Generate revised ad copy based on violations."""
-        ad_copy = state.get("ad_copy", "")
-        violations = state.get("violations", [])
+        is_retry = state.get("self_critic_is_violation", False) and state.get("rewritten_copy")
+        current_copy = state["rewritten_copy"] if is_retry else state.get("ad_copy", "")
+        current_violations = state.get("self_critic_violations") or state.get("violations", [])
+        attempts = state.get("rewrite_attempts", 0) + 1
 
-        violations_summary = format_violations_summary(violations)
+        violations_summary = format_violations_summary(current_violations)
 
         messages = [
             {"role": "system", "content": REVISION_SYSTEM},
             {
                 "role": "user",
                 "content": REVISION_USER.format(
-                    ad_copy=ad_copy,
+                    ad_copy=current_copy,
                     violations_summary=violations_summary,
                 ),
             },
@@ -172,29 +216,68 @@ def make_rewrite_node(llm: LLMClient) -> Callable[[AgentState], dict]:
         try:
             response = llm.invoke(messages)
             rewritten = response.content.strip() if hasattr(response, "content") else str(response).strip()
-            return {"rewritten_copy": rewritten}
+            return {"rewritten_copy": rewritten, "rewrite_attempts": attempts}
         except Exception as e:
             return {"error": f"재작성 실패: {e}"}
 
     return rewrite
 
 
-def build_report(state: AgentState) -> dict:
-    """Pure function: assemble ViolationReport from state.
+def make_self_critic_node(llm: LLMClient) -> Callable[[AgentState], dict]:
+    """Factory: create self-critic node that re-analyzes rewritten copy.
 
-    Args:
-        state: Current agent state.
-
-    Returns:
-        Dict with 'report' key containing ViolationReport dict.
+    Re-runs the violation detector on rewritten_copy using the already-retrieved
+    law nodes, without an extra retrieval step.
     """
-    from medmkt.schemas.regulation import ProductCategory, ViolationReport
+
+    def self_critic(state: AgentState) -> dict:
+        """Re-analyze rewritten copy to verify compliance."""
+        if state.get("error"):
+            return {}
+
+        rewritten = state.get("rewritten_copy", "")
+        nodes = state.get("retrieved_nodes", [])
+
+        if not rewritten:
+            return {"self_critic_is_violation": False, "self_critic_violations": []}
+
+        law_context = format_law_context(nodes)
+        structured_llm = llm.with_structured_output(AnalysisResult)
+
+        messages = [
+            {"role": "system", "content": VIOLATION_ANALYSIS_SYSTEM},
+            {
+                "role": "user",
+                "content": VIOLATION_ANALYSIS_USER.format(
+                    ad_copy=rewritten,
+                    num_articles=len(nodes),
+                    law_context=law_context,
+                ),
+            },
+        ]
+
+        try:
+            result: AnalysisResult = structured_llm.invoke(messages)
+            return {
+                "self_critic_is_violation": result.is_violation,
+                "self_critic_violations": result.violations,
+            }
+        except Exception as e:
+            return {"error": f"자가 검증 실패: {e}"}
+
+    return self_critic
+
+
+def build_report(state: AgentState) -> dict:
+    """Pure function: assemble ViolationReport from state."""
+    from medmkt.schemas.regulation import ViolationReport
 
     ad_copy = state.get("ad_copy", "")
     violations = state.get("violations", [])
     is_violation = state.get("is_violation", False)
     rewritten = state.get("rewritten_copy")
     model_used = state.get("model_used", "unknown")
+    rewrite_attempts = state.get("rewrite_attempts")
 
     overall_verdict = "fail" if is_violation else "pass"
     if violations and any(v.severity == "high" for v in violations):
@@ -209,21 +292,30 @@ def build_report(state: AgentState) -> dict:
         overall_verdict=overall_verdict,
         rewritten_copy=rewritten,
         evaluated_with=model_used,
+        rewrite_attempts=rewrite_attempts,
     )
 
     return {"report": report.model_dump()}
 
 
 def should_rewrite(state: AgentState) -> str:
-    """Pure routing function: decide if rewriting is needed.
-
-    Args:
-        state: Current agent state.
-
-    Returns:
-        "rewrite" if violations found, else "build_report".
-    """
+    """Pure routing function: decide if rewriting is needed."""
     if state.get("error"):
         return "build_report"
 
     return "rewrite" if state.get("is_violation", False) else "build_report"
+
+
+def should_retry_rewrite(state: AgentState) -> str:
+    """Pure routing function: decide if self-critic loop should retry rewrite.
+
+    Returns 'rewrite' if rewritten copy still violates AND under max attempts.
+    Returns 'build_report' otherwise (pass or max retries exhausted).
+    """
+    if state.get("error"):
+        return "build_report"
+
+    attempts = state.get("rewrite_attempts", 0)
+    if state.get("self_critic_is_violation") and attempts < _MAX_REWRITES:
+        return "rewrite"
+    return "build_report"

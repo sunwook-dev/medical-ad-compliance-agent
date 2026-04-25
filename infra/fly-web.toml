@@ -1,0 +1,40 @@
+# Fly.io configuration — medmkt Web UI (Next.js)
+# Deploy: fly deploy --config infra/fly-web.toml
+#
+# Set backend URL after API app is deployed:
+#   fly secrets set BACKEND_URL=https://medmkt-api.fly.dev \
+#       --config infra/fly-web.toml
+
+app = "medmkt-web"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "apps/web/Dockerfile"
+  target     = "production"
+
+[env]
+  NODE_ENV = "production"
+  PORT     = "3000"
+  # BACKEND_URL must be set as a secret:
+  #   fly secrets set BACKEND_URL=https://medmkt-api.fly.dev
+
+[http_service]
+  internal_port        = 3000
+  force_https          = true
+  auto_stop_machines   = true
+  auto_start_machines  = true
+  min_machines_running = 0
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "256mb"
+
+[checks]
+  [checks.health]
+    type         = "http"
+    interval     = "30s"
+    timeout      = "5s"
+    grace_period = "15s"
+    method       = "get"
+    path         = "/"
+    port         = 3000

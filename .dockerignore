@@ -21,3 +21,7 @@ qdrant_storage/
 eval/reports/runs/
 *.log
 .DS_Store
+# Node / web
+apps/web/node_modules
+apps/web/.next
+apps/web/out

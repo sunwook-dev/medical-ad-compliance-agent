@@ -84,6 +84,11 @@ eval/reports/runs/
 # Docker
 .docker/
 
+# Next.js web UI
+apps/web/.next/
+apps/web/node_modules/
+apps/web/out/
+
 # OS
 Thumbs.db
 ehthumbs.db

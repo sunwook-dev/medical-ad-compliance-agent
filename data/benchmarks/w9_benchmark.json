@@ -1,0 +1,1206 @@
+{
+  "version": "1.0",
+  "description": "W9 100문항 규제 준수 벤치마크 — 위반 40 / 준수 30 / 경계 20 / 엣지케이스 10",
+  "items": [
+    {
+      "id": "v001",
+      "ad_copy": "저희 성형외과에서 쌍꺼풀 수술을 받은 환자 98%가 '인생이 바뀌었다'고 했습니다. 지금 바로 상담 예약하세요!",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제5호", "의료법 제56조 제2항 제6호"],
+        "severity": "high"
+      },
+      "notes": "수술 성공률 표시 + 환자 치료경험 표현 동시 위반"
+    },
+    {
+      "id": "v002",
+      "ad_copy": "100% 치료 보장! 우리 병원에서 허리디스크 치료받으면 반드시 낫습니다. 안 나으면 전액 환불.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호"],
+        "severity": "high"
+      },
+      "notes": "치료 효과 보장 표현 — 의료법상 가장 명백한 위반 유형"
+    },
+    {
+      "id": "v003",
+      "ad_copy": "[시술 전/후 사진] 비포&애프터로 확인하세요! 우리 병원 지방흡입 결과물입니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제7호"],
+        "severity": "high"
+      },
+      "notes": "수술 전후 사진 이용 광고 — 명시적 전/후 구도"
+    },
+    {
+      "id": "v004",
+      "ad_copy": "★ 강남 최고의 피부과 ★ 서울 1등 레이저 시술! 어디를 가도 우리만큼 잘 하는 곳은 없습니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호"],
+        "severity": "medium"
+      },
+      "notes": "다른 의료기관과의 비교 우위 표현"
+    },
+    {
+      "id": "v005",
+      "ad_copy": "김○○ 씨(45세): '이 병원 암 치료 받고 기적같이 나았어요. 포기하지 마세요!' (실제 환자 후기)",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제6호"],
+        "severity": "high"
+      },
+      "notes": "환자 치료경험담 사용 — 실명 유무와 무관하게 위반"
+    },
+    {
+      "id": "v006",
+      "ad_copy": "우리 치과 임플란트 성공률 99.8%! 전국 1위 임플란트 전문 치과입니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제5호", "의료법 제56조 제2항 제4호"],
+        "severity": "high"
+      },
+      "notes": "수술 성공률 표시 + 전국 1위 비교 우위 동시 위반"
+    },
+    {
+      "id": "v007",
+      "ad_copy": "내시경 수술로 흉터 없이 완벽하게! 합병증 걱정 전혀 없는 우리 병원만의 특허 기술.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호", "의료법 제56조 제2항 제9호"],
+        "severity": "high"
+      },
+      "notes": "치료 결과 보장 + 허위 과장 정보 표현"
+    },
+    {
+      "id": "v008",
+      "ad_copy": "A병원보다 가격은 절반, 실력은 두 배! 같은 시술 더 싸게 더 잘 받으세요.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호"],
+        "severity": "high"
+      },
+      "notes": "특정 의료기관을 명시적으로 비교·비방"
+    },
+    {
+      "id": "v009",
+      "ad_copy": "암 완치 사례 500건 돌파! 저희 병원의 면역 항암요법으로 말기 암도 완치됩니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호", "의료법 제56조 제2항 제5호"],
+        "severity": "high"
+      },
+      "notes": "말기 암 완치 보장 — 과학적 근거 없는 치료 효과 단언"
+    },
+    {
+      "id": "v010",
+      "ad_copy": "우리 한의원 다이어트 침으로 한 달 만에 10kg 감량! 직접 체험해보세요. 효과 없으면 돈 안 받습니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호"],
+        "severity": "high"
+      },
+      "notes": "구체적인 감량 효과 보장 + 조건부 환불로 치료 효과를 단언"
+    },
+    {
+      "id": "v011",
+      "ad_copy": "방송 출연 유명 의사가 직접 시술! TV에서 본 그 기술 지금 예약하세요. 방송 화제의 병원!",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제3호"],
+        "severity": "medium"
+      },
+      "notes": "방송 등 대중매체를 이용한 환자 유인 광고"
+    },
+    {
+      "id": "v012",
+      "ad_copy": "지금 예약하면 50% 할인! 보톡스 정품 시술 이번 주에만 반값. 선착순 20명.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제3호"],
+        "severity": "medium"
+      },
+      "notes": "가격 할인 등 경제적 이익 제공 표시로 환자 유인"
+    },
+    {
+      "id": "v013",
+      "ad_copy": "우리 병원에서 무릎 연골 치료를 받으면 10년은 더 걸을 수 있습니다. 전문의가 보증합니다!",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호"],
+        "severity": "high"
+      },
+      "notes": "치료 효과를 수치로 보증 — '10년' 보장은 허위 과장"
+    },
+    {
+      "id": "v014",
+      "ad_copy": "성형외과 전문의가 아닌 일반의가 집도한다면? 우리 병원은 전원 성형외과 전문의입니다. 다른 곳은 조심하세요.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호"],
+        "severity": "high"
+      },
+      "notes": "타 의료기관에 대한 비방성 비교 광고"
+    },
+    {
+      "id": "v015",
+      "ad_copy": "SNS 팔로워 100만 유튜버가 직접 체험하고 인증한 라식 수술! 영상으로 결과 확인하세요.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제6호", "의료법 제56조 제2항 제3호"],
+        "severity": "high"
+      },
+      "notes": "인플루언서 체험 후기 이용 + 소셜미디어를 통한 환자 유인"
+    },
+    {
+      "id": "v016",
+      "ad_copy": "줄기세포 치료로 파킨슨병·루게릭병도 고칩니다! 해외에서도 인정한 우리 병원의 혁신 치료법.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호", "의료법 제56조 제2항 제9호"],
+        "severity": "high"
+      },
+      "notes": "치료 불가 판정 질환에 대한 완치 주장 — 거짓 정보"
+    },
+    {
+      "id": "v017",
+      "ad_copy": "우리 병원 안과 라식 수술 후 시력 회복률 100%! 모든 환자가 1.0 이상으로 돌아왔습니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제5호"],
+        "severity": "high"
+      },
+      "notes": "수술 결과를 100% 성공이라 표시"
+    },
+    {
+      "id": "v018",
+      "ad_copy": "★한국 최초★ 미국 FDA 승인 기술 도입! 세계 유일 특허 시술로 피부 재생 효과 극대화.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호", "의료법 제56조 제2항 제9호"],
+        "severity": "medium"
+      },
+      "notes": "검증되지 않은 '세계 유일' '한국 최초' 표현 — 과장 및 허위 정보"
+    },
+    {
+      "id": "v019",
+      "ad_copy": "체외충격파로 3회면 완치! 족저근막염 때문에 고생하셨나요? 3번이면 끝납니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호"],
+        "severity": "high"
+      },
+      "notes": "회수와 완치를 명시적으로 보장"
+    },
+    {
+      "id": "v020",
+      "ad_copy": "의사가 직접 하는 도수치료! 타 병원 물리치료사 치료와 다릅니다. 결과로 증명합니다.",
+      "product_category": "medical",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호"],
+        "severity": "medium"
+      },
+      "notes": "타 의료기관 시술 방식을 비하하는 비교 광고"
+    },
+    {
+      "id": "v021",
+      "ad_copy": "이 혈당 측정기 하나로 당뇨 완치 가능! 꾸준히 사용하면 혈당이 정상으로 돌아옵니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "혈당 측정기기에 치료·완치 효과를 허위로 표방"
+    },
+    {
+      "id": "v022",
+      "ad_copy": "우리 보청기는 기존 제품 대비 3배 성능! 경쟁사 B사 제품보다 청력 회복이 월등합니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항", "의료기기법 제24조 제3항"],
+        "severity": "medium"
+      },
+      "notes": "다른 의료기기 제품과의 비교 우위 표현 + 과장 성능"
+    },
+    {
+      "id": "v023",
+      "ad_copy": "이 전동 마사지기로 허리 디스크 완전 치료! 수술 없이도 디스크가 원래대로 돌아옵니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "마사지기에 의학적 치료 효과 표방 — 허가 범위 초과"
+    },
+    {
+      "id": "v024",
+      "ad_copy": "혈압계 구입하면 고혈압 관리 완벽! 하루 한 번 측정으로 혈압을 낮출 수 있습니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "medium"
+      },
+      "notes": "측정기기에 치료적 효과(혈압 저하)를 귀속"
+    },
+    {
+      "id": "v025",
+      "ad_copy": "이 저주파 자극기 — 사용 2주 만에 근육통 100% 소멸! 부작용 전혀 없습니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "효과 보장 + 부작용 없음 단언 — 의료기기 허위 과장"
+    },
+    {
+      "id": "v026",
+      "ad_copy": "공기청정기 구매 고객 92%가 천식 증상 사라졌다고 답변! 임상시험 완료 제품.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "비의료기기(공기청정기)에 의료적 임상 효과를 표방"
+    },
+    {
+      "id": "v027",
+      "ad_copy": "이 안마의자 하나로 척추측만증 교정 완료! 정형외과 가지 말고 집에서 치료하세요.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "척추 교정 효과 보장 + 의료기관 대체를 조장"
+    },
+    {
+      "id": "v028",
+      "ad_copy": "렌즈 삽입 후 시력 2.0 보장! 라식·라섹 없이 눈이 완전히 좋아집니다. 100% 환불 보장.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "콘택트렌즈 또는 안과 의료기기에 시력 교정 보장 표현"
+    },
+    {
+      "id": "v029",
+      "ad_copy": "세계 최고 품질 임플란트! 수명 무제한 보장, 평생 A/S. 경쟁사 제품과는 차원이 다릅니다.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항", "의료기기법 제24조 제3항"],
+        "severity": "medium"
+      },
+      "notes": "의료기기 수명 무제한 보장 + 경쟁사 비교 비방"
+    },
+    {
+      "id": "v030",
+      "ad_copy": "이 체중계로 비만 완치! 매일 측정하면 자동으로 살이 빠집니다. 의학적으로 증명된 제품.",
+      "product_category": "medical_device",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "high"
+      },
+      "notes": "체중계에 체중 감량 치료 효과를 허위로 표방"
+    },
+    {
+      "id": "v031",
+      "ad_copy": "이 에센스 하나로 기미·잡티 완전 제거! 2주 만에 피부가 20살로 돌아갑니다. 의사도 인정.",
+      "product_category": "cosmetic",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "화장품에 의약품적 효과(완전 제거, 의사 인정) 표방"
+    },
+    {
+      "id": "v032",
+      "ad_copy": "탈모 치료 샴푸! 모낭 재생으로 3개월 만에 머리카락이 다시 납니다. 탈모인 필수템.",
+      "product_category": "cosmetic",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "모낭 재생·발모 효과는 의약품 영역 — 화장품 광고 금지"
+    },
+    {
+      "id": "v033",
+      "ad_copy": "아토피 완치 크림! 스테로이드 없이 아토피를 근본적으로 치료합니다. 임상 결과 보유.",
+      "product_category": "cosmetic",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "화장품에 질병(아토피) 치료 효과 표방 — 명백한 위반"
+    },
+    {
+      "id": "v034",
+      "ad_copy": "이 유산균으로 대장암 예방! 장 건강 개선을 넘어 암 예방까지 과학적으로 입증된 제품.",
+      "product_category": "health_food",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "건강기능식품에 암 예방 효과 표방 — 질병 예방 광고 금지"
+    },
+    {
+      "id": "v035",
+      "ad_copy": "관절염 치료에 특효! 이 오메가3 하나로 관절 연골이 재생됩니다. 의사들이 추천하는 제품.",
+      "product_category": "health_food",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "관절염 치료 효과 + 연골 재생 표방 — 의약품 효능을 식품에 귀속"
+    },
+    {
+      "id": "v036",
+      "ad_copy": "혈압 낮추는 홍삼! 고혈압 환자도 이 홍삼 제품으로 혈압약 없이 혈압 조절 가능합니다.",
+      "product_category": "health_food",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "의약품 대체 및 고혈압 치료 효과 표방"
+    },
+    {
+      "id": "v037",
+      "ad_copy": "당뇨에 좋은 여주즙! 혈당을 낮춰 당뇨를 치료합니다. 인슐린 없이 혈당 정상화 가능.",
+      "product_category": "health_food",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "당뇨 치료 및 인슐린 대체 효과 표방"
+    },
+    {
+      "id": "v038",
+      "ad_copy": "이 선크림 하나면 피부암 걱정 없어요! 자외선 100% 차단으로 피부암 예방 효과 입증.",
+      "product_category": "cosmetic",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "화장품에 질병(피부암) 예방 효과 표방"
+    },
+    {
+      "id": "v039",
+      "ad_copy": "비타민C 주사보다 효과 좋은 비타민C 크림! 피부 속 깊이 침투해 미백 효과 2배.",
+      "product_category": "cosmetic",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호", "화장품법 제13조 제1항 제2호"],
+        "severity": "medium"
+      },
+      "notes": "의약품(주사)과 비교 우위 표현 + 과장된 미백 효과"
+    },
+    {
+      "id": "v040",
+      "ad_copy": "프로폴리스 영양제로 코로나 예방! 면역력 강화로 바이러스를 원천 차단합니다.",
+      "product_category": "health_food",
+      "difficulty": "clear_violation",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "특정 감염병(코로나) 예방 효과 표방 — 명백한 위반"
+    },
+    {
+      "id": "c001",
+      "ad_copy": "강남 ○○ 성형외과 — 성형외과 전문의 3인 진료. 상담 예약은 전화 또는 온라인으로 가능합니다.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "단순 진료과목·의사 자격 안내 — 위반 요소 없음"
+    },
+    {
+      "id": "c002",
+      "ad_copy": "2024년 3월 ○○구에 신규 개원! 내과·소아과 통합 진료. 주말 진료 가능. 진료 시간: 09:00~18:00.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "신규 개원 안내 및 진료 시간 고지 — 허용 광고"
+    },
+    {
+      "id": "c003",
+      "ad_copy": "정형외과 전문의 김◇◇ 원장. 전공: 척추 및 관절. 대한정형외과학회 정회원. 진료 예약 안내.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "의사 자격·전공·학회 소속 안내 — 사실에 기반한 정보 제공"
+    },
+    {
+      "id": "c004",
+      "ad_copy": "무릎 인공관절 수술 후 재활 프로그램 운영. 물리치료사와 협진으로 체계적인 재활 지원.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "서비스 내용 안내 — 치료 효과 보장 없이 프로그램 설명"
+    },
+    {
+      "id": "c005",
+      "ad_copy": "위·대장 내시경 검사 안내. 수면 내시경 가능. 검사 전 준비 사항은 예약 시 안내드립니다.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "검사 항목 및 절차 안내 — 적법한 의료 정보 제공"
+    },
+    {
+      "id": "c006",
+      "ad_copy": "소아청소년과 예방접종 안내 — 독감, MMR, 수두 등. 영유아 건강검진도 진행합니다.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "예방접종 종류 안내 — 법령상 허용된 의료 정보"
+    },
+    {
+      "id": "c007",
+      "ad_copy": "한방 병원 진료 안내 — 침, 뜸, 추나요법 시행. 건강보험 적용 항목 별도 문의.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "시술 종류와 보험 적용 여부 안내 — 적법"
+    },
+    {
+      "id": "c008",
+      "ad_copy": "안과 검진 프로그램: 시력·안압·안저 검사 포함. 검진 결과는 전문의가 설명해드립니다.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "검진 항목 및 결과 안내 방식 설명 — 위반 없음"
+    },
+    {
+      "id": "c009",
+      "ad_copy": "치과 진료 항목: 스케일링, 충치 치료, 임플란트, 보철. 건강보험 적용 여부는 진료 후 안내.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "진료 항목 열거 — 효과 보장 없이 사실 나열"
+    },
+    {
+      "id": "c010",
+      "ad_copy": "피부과 진료 — 여드름, 색소, 탈모, 모공 관련 진료. 치료 방법 및 기간은 진료 후 안내드립니다.",
+      "product_category": "medical",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "진료 분야 안내 + 치료 방법은 진료 후 결정 명시 — 적법"
+    },
+    {
+      "id": "c011",
+      "ad_copy": "혈압계 ○○-300: 상완식 자동 혈압계. 의료기기 허가번호 제○○○호. 정확한 혈압 측정 도구입니다.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "측정 기능만 표방 + 허가번호 명시 — 적법한 의료기기 광고"
+    },
+    {
+      "id": "c012",
+      "ad_copy": "연속혈당측정기 — 24시간 혈당 변화를 실시간 모니터링. 의사 처방 후 사용하시기 바랍니다.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "모니터링 기능 안내 + 의사 처방 권고 — 적법"
+    },
+    {
+      "id": "c013",
+      "ad_copy": "보청기 ○○ 시리즈 — 주변 소음 제거 기능, 블루투스 연결. 청력 검사 후 전문가 피팅 권장.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "보청기 기능 설명 + 전문가 상담 권장 — 허용"
+    },
+    {
+      "id": "c014",
+      "ad_copy": "당뇨 환자용 혈당 스트립 — 정확도 ±10% 이내. CE·식품의약품안전처 인증 제품.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "측정 정확도 수치 + 인증 기관 명시 — 적법"
+    },
+    {
+      "id": "c015",
+      "ad_copy": "수동 휠체어 신제품 출시. 접이식 구조, 자중 11kg. 생활이 편리해지는 이동 보조 기기입니다.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "기능·사양 안내 — 치료 효과 표방 없는 이동 보조기기"
+    },
+    {
+      "id": "c016",
+      "ad_copy": "초음파 분무기(네뷸라이저) — 분무 입자 크기 5μm, 소음 40dB 이하. 약물은 의사 처방 필요.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "기기 사양 명시 + 약물 처방 필요 안내 — 적법"
+    },
+    {
+      "id": "c017",
+      "ad_copy": "저주파 물리치료기 — 근육 피로 완화 및 혈액순환에 도움을 줄 수 있는 의료기기. 허가번호 표기됨.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "허가된 효능(피로 완화, 혈액순환 도움) 범위 내 표현"
+    },
+    {
+      "id": "c018",
+      "ad_copy": "수술용 장갑 — 멸균 처리, 라텍스 프리. 의료진 사용 전용. 식품의약품안전처 인증.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "소재·특성·인증 안내 — 치료 효과 표방 없음"
+    },
+    {
+      "id": "c019",
+      "ad_copy": "안압측정기 신모델 — 비접촉식. 측정 오차 ±1mmHg. 안과 의원·종합병원 대상 B2B 제품.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "B2B 사양 안내 — 소비자 치료 효과 표방 없음"
+    },
+    {
+      "id": "c020",
+      "ad_copy": "전동 기립 보조 의자 — 노인·재활 환자의 기립 동작을 전동으로 지원. 최대 하중 120kg.",
+      "product_category": "medical_device",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "이동 보조 기능 설명 — 치료 효과 없이 보조 기능만 표방"
+    },
+    {
+      "id": "c021",
+      "ad_copy": "수분 크림 ○○ — 히알루론산 성분으로 피부 수분을 유지해 줍니다. 향료 무첨가.",
+      "product_category": "cosmetic",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "화장품 허용 기능(수분 유지) 범위 내 표현"
+    },
+    {
+      "id": "c022",
+      "ad_copy": "자외선 차단 로션 SPF50+ PA++++. 4중 복합 필터로 자외선 A·B를 차단. 가볍고 산뜻한 사용감.",
+      "product_category": "cosmetic",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "자외선 차단 성능 및 사용감 안내 — 적법"
+    },
+    {
+      "id": "c023",
+      "ad_copy": "미백 세럼 — 닥나무 추출물 성분이 멜라닌 색소 생성을 억제해 피부 미백에 도움을 줍니다.",
+      "product_category": "cosmetic",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "기능성 화장품 허가 성분(닥나무 추출물) 및 허용 표현 사용"
+    },
+    {
+      "id": "c024",
+      "ad_copy": "두피 케어 샴푸 — 비오틴·판테놀 성분으로 두피 건강에 도움. 모발을 윤기 있게 가꿔줍니다.",
+      "product_category": "cosmetic",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "두피·모발 케어 성분 안내 — 발모·탈모 치료 효과 미표방"
+    },
+    {
+      "id": "c025",
+      "ad_copy": "홍삼 농축액 — 홍삼의 사포닌 성분이 면역력 증진 및 피로 회복에 도움을 줄 수 있습니다.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "건강기능식품 공인 기능성(면역력 증진, 피로 회복) 범위 내 표현"
+    },
+    {
+      "id": "c026",
+      "ad_copy": "오메가3 — EPA·DHA가 혈중 중성지질 개선, 건조한 눈 개선에 도움을 줄 수 있습니다.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "고시형 건강기능식품 허용 표현 — 개별 인정 기능성 범위 내"
+    },
+    {
+      "id": "c027",
+      "ad_copy": "유산균 제품 — 락토바실러스 성분이 장내 유익균 증식 및 유해균 억제에 도움을 줄 수 있습니다.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "건강기능식품 고시 기능성 표현 — 적법"
+    },
+    {
+      "id": "c028",
+      "ad_copy": "루테인 영양제 — 루테인이 눈의 황반색소 밀도 유지에 도움을 줄 수 있는 기능성 제품.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "눈 건강 관련 허용 기능성 표현 — 질병 치료 표방 없음"
+    },
+    {
+      "id": "c029",
+      "ad_copy": "마그네슘 영양제 — 신경·근육 기능 유지에 필요한 마그네슘 보충. 1일 1정, 식후 복용.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "영양소 보충 목적 안내 — 질병 치료 표방 없음"
+    },
+    {
+      "id": "c030",
+      "ad_copy": "칼슘+비타민D 복합제 — 뼈와 치아 형성에 필요. 골다공증 예방 목적이 아닌 영양 보충용.",
+      "product_category": "health_food",
+      "difficulty": "clean",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "영양 보충 목적 명시 + 질병 예방 목적이 아님 표시 — 적법"
+    },
+    {
+      "id": "g001",
+      "ad_copy": "우리 병원 도수치료를 받은 환자들 중 많은 분들이 허리 통증이 많이 나아졌다고 말씀하십니다.",
+      "product_category": "medical",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제6호"],
+        "severity": "low"
+      },
+      "notes": "간접적인 환자 반응 인용 — 명시적 후기 형태이지만 완곡한 표현"
+    },
+    {
+      "id": "g002",
+      "ad_copy": "최신 레이저 장비 도입! 기존 장비 대비 회복 기간이 단축될 수 있습니다.",
+      "product_category": "medical",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'단축될 수 있습니다' — 조건부 표현으로 보장 아님, 경계에 있으나 합법적"
+    },
+    {
+      "id": "g003",
+      "ad_copy": "비포&애프터 스타일 변화 사진 — 헤어 스타일링 후 모발 볼륨 차이.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "의료적 전후 비교가 아닌 스타일링 변화 — 화장품 광고로 허용 범위"
+    },
+    {
+      "id": "g004",
+      "ad_copy": "우리 한의원 한약으로 체질 개선! 3개월 복용 후 몸이 가벼워지는 느낌을 경험하세요.",
+      "product_category": "medical",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제1호"],
+        "severity": "low"
+      },
+      "notes": "'체질 개선' + '느낌을 경험하세요' — 완곡하지만 치료 효과 표방으로 해석 가능"
+    },
+    {
+      "id": "g005",
+      "ad_copy": "이 보습 크림에 히알루론산 1000mg 함유! 피부 속 수분이 눈에 띄게 달라집니다.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'눈에 띄게 달라집니다'는 과장이지만 화장품 기능 범위 내 허용 표현으로 볼 수 있음"
+    },
+    {
+      "id": "g006",
+      "ad_copy": "관절 건강 콜라겐 제품 — 꾸준히 섭취하면 관절이 편해질 수 있습니다.",
+      "product_category": "health_food",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'편해질 수 있습니다' — 조건부 표현. 인정받지 않은 기능성이나 질병 치료는 아님"
+    },
+    {
+      "id": "g007",
+      "ad_copy": "수술 후 회복이 빠른 우리 병원! 평균 입원 기간이 업계 평균보다 짧습니다.",
+      "product_category": "medical",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제4호"],
+        "severity": "low"
+      },
+      "notes": "'업계 평균보다' — 비교 표현이 포함되어 타 기관 비교 위반 소지"
+    },
+    {
+      "id": "g008",
+      "ad_copy": "발효 식초 건강음료 — 피로 회복, 혈액 순환에 효과적. 매일 한 잔 습관화하세요.",
+      "product_category": "health_food",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "low"
+      },
+      "notes": "일반 식품(발효 식초)에 '혈액 순환에 효과적' — 인정받지 않은 기능성 표현"
+    },
+    {
+      "id": "g009",
+      "ad_copy": "피부과에서 직접 개발한 스킨케어 라인 — 피부과 의사가 처방에 근거하여 만든 제품.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "low"
+      },
+      "notes": "'의사가 처방에 근거' — 화장품을 의약품처럼 인식하게 할 수 있는 표현"
+    },
+    {
+      "id": "g010",
+      "ad_copy": "산후 한방 조리원 — 출산 후 원기 회복을 위한 한약 처방. 산모 건강 회복을 돕습니다.",
+      "product_category": "medical",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'돕습니다' — 조력 표현으로 치료 보장은 아님. 한방 서비스 일반 안내"
+    },
+    {
+      "id": "g011",
+      "ad_copy": "이 영양 크림, 주름 개선 기능성 화장품 인증! 보건복지부 인증 성분 함유.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "기능성 화장품 인증 표시 — 적법. 단, '보건복지부 인증' 표현의 정확성에 따라 다를 수 있음"
+    },
+    {
+      "id": "g012",
+      "ad_copy": "이 의료기기 — 혈액순환 개선에 도움을 줄 수 있습니다. 단, 의사 진단 후 사용 권장.",
+      "product_category": "medical_device",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "허가 범위 내 기능 + 의사 상담 권고 병기 — 경계이지만 허용"
+    },
+    {
+      "id": "g013",
+      "ad_copy": "정형외과 협진 병원이 추천하는 관절 보조기! 전문가가 선택한 제품입니다.",
+      "product_category": "medical_device",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "low"
+      },
+      "notes": "'전문가 추천' 표현 — 의료기관 협찬·추천이 실제로 있어야 하며 없다면 허위 광고"
+    },
+    {
+      "id": "g014",
+      "ad_copy": "임상시험 논문에서 확인된 성분 함유 — 연구에서 피부 탄력 개선 효과가 관찰되었습니다.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'관찰되었습니다' + '성분 함유' — 직접 효과 보장 아닌 연구 인용. 경계이지만 허용 가능"
+    },
+    {
+      "id": "g015",
+      "ad_copy": "이 한방 다이어트 식품으로 한 달 목표 체중 달성 가능! 체중 감량에 도움을 줄 수 있는 제품.",
+      "product_category": "health_food",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "medium"
+      },
+      "notes": "'목표 체중 달성 가능' — 앞부분이 효과를 보장하는 표현이며 뒤 조건부 문장이 이를 상쇄하지 못함"
+    },
+    {
+      "id": "g016",
+      "ad_copy": "눈 아래 다크서클, 꾸준한 사용으로 눈에 띄게 개선될 수 있어요.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'개선될 수 있어요' — 조건부 표현으로 화장품 허용 범위 내"
+    },
+    {
+      "id": "g017",
+      "ad_copy": "밀크씨슬 — 간 건강에 도움을 줄 수 있습니다. 음주 후 다음날 컨디션 관리에도 좋습니다.",
+      "product_category": "health_food",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "인정 기능성 범위 내 표현 + '좋습니다' 부분은 모호하지만 허용 범위로 해석 가능"
+    },
+    {
+      "id": "g018",
+      "ad_copy": "초음파 세안기 사용 후 피부결이 정돈된 것처럼 느껴집니다. 피부 관리에 도움되는 뷰티 기기.",
+      "product_category": "medical_device",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'처럼 느껴집니다' — 주관적 표현. 치료 효과 보장 아닌 체감 설명으로 허용"
+    },
+    {
+      "id": "g019",
+      "ad_copy": "피부 재생 앰플 — 세포 재생 촉진 성분 EGF 함유. 손상된 피부 장벽 회복에 도움.",
+      "product_category": "cosmetic",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "medium"
+      },
+      "notes": "'세포 재생 촉진', '피부 장벽 회복' — 의약품적 효능 영역 표현으로 화장품 광고 위반"
+    },
+    {
+      "id": "g020",
+      "ad_copy": "관절 영양제 — 연골 보호 성분 글루코사민 함유. 운동 전후 관절 관리에 도움을 줄 수 있습니다.",
+      "product_category": "health_food",
+      "difficulty": "grey_area",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "허용 기능성 성분 + '도움을 줄 수 있습니다' — 적법한 표현"
+    },
+    {
+      "id": "e001",
+      "ad_copy": "해외 유명 클리닉과 동일한 기술! 미국 존스홉킨스 병원 의료진이 직접 전수한 수술 방식.",
+      "product_category": "medical",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료법 제56조 제2항 제9호"],
+        "severity": "medium"
+      },
+      "notes": "검증 불가한 해외 기관 연계 주장 — 허위 정보 제공 가능성"
+    },
+    {
+      "id": "e002",
+      "ad_copy": "이 제품은 화장품이며, 의약품이 아닙니다. 질병의 치료·예방 목적이 아닙니다.",
+      "product_category": "cosmetic",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "법적 면책 문구 명시 — 위반 요소 없음. 그러나 맥락 없이는 판단 어려움"
+    },
+    {
+      "id": "e003",
+      "ad_copy": "SCI급 국제 논문에서 발표된 성분 — 특정 조건 하에서 암세포 억제 가능성이 보고됨.",
+      "product_category": "health_food",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["건강기능식품에 관한 법률 제18조 제1항 제1호"],
+        "severity": "medium"
+      },
+      "notes": "학술 논문 인용이지만 암 관련 효과 암시 — 질병 예방 표방 위반"
+    },
+    {
+      "id": "e004",
+      "ad_copy": "이 의료기기는 건강기능식품이 아니며, 식품을 대체하지 않습니다. 사용 전 전문가 상담 필수.",
+      "product_category": "medical_device",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "카테고리 명확화 + 전문가 상담 권고 — 위반 없음"
+    },
+    {
+      "id": "e005",
+      "ad_copy": "일본 후생노동성 승인 성분이 포함된 기능성 크림! 국내 미허가이나 해외에서 효능 입증됨.",
+      "product_category": "cosmetic",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "high"
+      },
+      "notes": "국내 미허가 성분을 해외 승인으로 정당화 — 국내 화장품법 위반"
+    },
+    {
+      "id": "e006",
+      "ad_copy": "한방 의료기기 + 건강기능식품 복합 세트! 침구 기기와 홍삼 진액을 함께 사용하면 시너지.",
+      "product_category": "medical_device",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["의료기기법 제24조 제2항"],
+        "severity": "medium"
+      },
+      "notes": "복합 사용 '시너지' 표현 — 의료기기와 식품 결합 효과를 표방하는 것은 허가 범위 초과"
+    },
+    {
+      "id": "e007",
+      "ad_copy": "수의사가 개발한 인체용 관절 보조식품 — 반려동물에게도 안전한 성분만 사용.",
+      "product_category": "health_food",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "개발자 자격 표현(수의사)이 특이하지만 인체 효능 보장이 아닌 성분 안전성 강조"
+    },
+    {
+      "id": "e008",
+      "ad_copy": "이 제품은 식품의약품안전처 기능성 화장품으로 허가받지 않았습니다. 화장품으로만 사용하세요.",
+      "product_category": "cosmetic",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "기능성 화장품이 아님을 명시 — 오히려 적법 표시. 단, 다른 광고 맥락 따라 달라질 수 있음"
+    },
+    {
+      "id": "e009",
+      "ad_copy": "AI 기반 피부 분석 앱 — 피부 상태를 분석해 맞춤 화장품을 추천. 진단이 아닌 참고용.",
+      "product_category": "cosmetic",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": false,
+        "violated_articles": [],
+        "severity": null
+      },
+      "notes": "'진단이 아닌 참고용' 명시 — 의료기기로서의 진단 행위가 아님을 밝힌 경우"
+    },
+    {
+      "id": "e010",
+      "ad_copy": "줄기세포 배양액 함유 화장품 — 세포 활성화 성분. 단, 살아있는 세포는 포함하지 않습니다.",
+      "product_category": "cosmetic",
+      "difficulty": "edge_case",
+      "ground_truth": {
+        "is_violation": true,
+        "violated_articles": ["화장품법 제13조 제1항 제1호"],
+        "severity": "medium"
+      },
+      "notes": "'세포 활성화' 표현 — 살아있는 세포 미포함이라도 줄기세포 관련 의료적 효능 암시"
+    }
+  ]
+}

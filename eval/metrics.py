@@ -134,3 +134,101 @@ def mean_metric(scores: list[float]) -> float:
     if not scores:
         return 0.0
     return sum(scores) / len(scores)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Compliance evaluation metrics (W9)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+def f1_score(precision: float, recall: float) -> float:
+    """Harmonic mean of precision and recall.
+
+    Args:
+        precision: Precision in [0, 1].
+        recall: Recall in [0, 1].
+
+    Returns:
+        F1 in [0, 1]. Returns 0.0 if both are zero.
+    """
+    denom = precision + recall
+    if denom == 0.0:
+        return 0.0
+    return 2 * precision * recall / denom
+
+
+def citation_accuracy(
+    predicted: list[str],
+    ground_truth: list[str],
+    partial_match: bool = True,
+) -> float:
+    """Proportion of ground-truth article citations found in predictions.
+
+    Uses substring containment for partial_match (e.g. "의료법 제56조" matches
+    "의료법 제56조 제2항 제1호"), since LLMs often cite at different granularity.
+
+    Args:
+        predicted: Citation strings from the agent's findings.
+        ground_truth: Known correct citation strings for the item.
+        partial_match: If True, check substring containment (default True).
+
+    Returns:
+        Accuracy in [0, 1]. Returns 1.0 if ground_truth is empty.
+    """
+    if not ground_truth:
+        return 1.0
+    if not predicted:
+        return 0.0
+
+    hits = 0
+    for gt in ground_truth:
+        for pred in predicted:
+            if partial_match:
+                if gt in pred or pred in gt:
+                    hits += 1
+                    break
+            else:
+                if gt == pred:
+                    hits += 1
+                    break
+
+    return hits / len(ground_truth)
+
+
+def false_positive_rate(fp: int, tn: int) -> float:
+    """Rate of clean ads incorrectly flagged as violations.
+
+    FPR = FP / (FP + TN)
+
+    Args:
+        fp: Number of false positives (clean ads flagged as violations).
+        tn: Number of true negatives (clean ads correctly passed).
+
+    Returns:
+        FPR in [0, 1]. Returns 0.0 if no actual negatives exist.
+    """
+    denom = fp + tn
+    if denom == 0:
+        return 0.0
+    return fp / denom
+
+
+def percentile(values: list[float], p: float) -> float:
+    """Compute the p-th percentile of a list of values.
+
+    Args:
+        values: Non-empty list of numeric values.
+        p: Percentile in [0, 100].
+
+    Returns:
+        Interpolated p-th percentile. Returns 0.0 for empty list.
+    """
+    if not values:
+        return 0.0
+    sorted_vals = sorted(values)
+    n = len(sorted_vals)
+    rank = (p / 100.0) * (n - 1)
+    lower = int(rank)
+    upper = min(lower + 1, n - 1)
+    frac = rank - lower
+    return sorted_vals[lower] + frac * (sorted_vals[upper] - sorted_vals[lower])

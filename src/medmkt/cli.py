@@ -465,5 +465,145 @@ def _print_check_result(result: dict, elapsed_ms: int, console: Console) -> None
         console.print(f"[bold]수정된 문구:[/bold]\n{rewritten}\n")
 
 
+@app.command()
+def generate_ad(
+    product: str = typer.Argument(..., help="제품명 (e.g., 스마일라식)"),
+    category: str = typer.Argument(..., help="카테고리: medical|medical_device|cosmetic|health_food"),
+    benefits: str = typer.Option("", "--benefits", "-b", help="핵심 혜택 (쉼표 구분)"),
+    persona_name: str = typer.Option("일반 소비자", "--persona", "-p", help="페르소나 이름"),
+    age_range: str = typer.Option("30-40", "--age", help="연령대 (e.g., 30-39)"),
+    concerns: str = typer.Option("", "--concerns", help="주요 관심사 (쉼표 구분)"),
+    tone: str = typer.Option("친근한", "--tone", help="광고 톤: 친근한|전문적인|감성적인|신뢰감있는"),
+    num_variants: int = typer.Option(3, "--variants", "-n", help="생성할 변형 수 (1-5)"),
+    json_output: bool = typer.Option(False, "--json", help="JSON 형식으로 출력"),
+) -> None:
+    """페르소나 기반 광고 카피를 생성하고 규정 준수 여부를 확인합니다."""
+    setup_logging()
+    import time
+    import json as json_module
+
+    from medmkt.schemas.creative import CopyRequest, Persona
+
+    persona = Persona(
+        name=persona_name,
+        age_range=age_range,
+        concerns=[c.strip() for c in concerns.split(",") if c.strip()] or ["건강", "안전"],
+        tone=tone,  # type: ignore[arg-type]
+    )
+
+    req = CopyRequest(
+        product_name=product,
+        product_category=category,  # type: ignore[arg-type]
+        key_benefits=[b.strip() for b in benefits.split(",") if b.strip()] or [product],
+        persona=persona,
+        num_variants=num_variants,
+    )
+
+    console.print(f"[bold]생성 중:[/bold] {product!r} | 페르소나: {persona_name!r}\n")
+
+    start = time.time()
+
+    try:
+        from medmkt.agents.creative_graph import get_compiled_creative_graph
+
+        graph = get_compiled_creative_graph()
+        result = graph.invoke({"request": req.model_dump()})
+    except Exception as e:
+        console.print(f"[red]✗ 오류:[/red] {e}")
+        raise typer.Exit(1)
+
+    elapsed_ms = int((time.time() - start) * 1000)
+
+    if json_output:
+        console.print(json_module.dumps(result.get("report", {}), ensure_ascii=False, indent=2))
+        return
+
+    _print_generate_result(result, elapsed_ms, console)
+
+
+def _print_generate_result(result: dict, elapsed_ms: int, console: Console) -> None:
+    """Pretty-print creative generation result."""
+    report = result.get("report", {})
+    compliant = report.get("compliant_variants", [])
+    violating = report.get("violating_variants", [])
+    total = report.get("total_generated", 0)
+
+    console.print(
+        f"[green]✓ {len(compliant)}/{total}개 통과[/green] "
+        f"({len(violating)}개 위반) — {elapsed_ms}ms\n"
+    )
+
+    if compliant:
+        console.print("[bold green]규정 준수 카피[/bold green]")
+        for i, v in enumerate(compliant, 1):
+            console.print(f"\n[{i}] [bold]{v['headline']}[/bold]")
+            console.print(f"    {v['body']}")
+            console.print(f"    [dim italic]→ {v['cta']}[/dim italic]")
+
+    if violating:
+        console.print("\n[bold red]위반 의심 카피 (사용 주의)[/bold red]")
+        for i, v in enumerate(violating, 1):
+            console.print(f"\n[{i}] [dim]{v['headline']}[/dim]")
+            console.print(f"    [dim]{v['body']}[/dim]")
+
+
+@app.command()
+def eval_compliance(
+    benchmark: str = typer.Option(
+        "data/benchmarks/w9_benchmark.json",
+        "--benchmark",
+        "-b",
+        help="벤치마크 JSON 파일 경로",
+    ),
+    system_name: str = typer.Option("full_system", "--system", "-s", help="시스템 이름 레이블"),
+    max_items: int | None = typer.Option(None, "--max-items", "-n", help="평가할 최대 항목 수"),
+    output_dir: str = typer.Option("eval/reports", "--output", "-o", help="리포트 저장 디렉토리"),
+    save: bool = typer.Option(True, "--save/--no-save", help="리포트를 JSON 파일로 저장"),
+) -> None:
+    """100문항 벤치마크에서 컴플라이언스 에이전트를 평가하고 F1·인용정확도를 출력합니다."""
+    setup_logging()
+    from pathlib import Path
+
+    bench_path = Path(benchmark)
+    if not bench_path.exists():
+        console.print(f"[red]✗[/red] 벤치마크 파일 없음: {benchmark}")
+        raise typer.Exit(1)
+
+    from eval.compliance_loader import load_compliance_dataset
+    from eval.compliance_runner import (
+        ComplianceEvaluator,
+        print_compliance_report,
+        save_compliance_report,
+    )
+    from medmkt.agents.graph import get_compiled_graph
+
+    try:
+        bench = load_compliance_dataset(bench_path)
+    except Exception as e:
+        console.print(f"[red]✗[/red] 벤치마크 로드 실패: {e}")
+        raise typer.Exit(1)
+
+    item_count = min(max_items, len(bench.items)) if max_items else len(bench.items)
+    console.print(f"[bold]벤치마크:[/bold] {bench_path.name} v{bench.version} — {item_count}문항 평가\n")
+
+    try:
+        graph = get_compiled_graph()
+    except Exception as e:
+        console.print(f"[red]✗[/red] 그래프 초기화 실패: {e}")
+        raise typer.Exit(1)
+
+    evaluator = ComplianceEvaluator(graph)
+
+    with console.status("[bold green]평가 진행 중...[/bold green]"):
+        report = evaluator.evaluate(bench, system_name=system_name, max_items=max_items)
+
+    print_compliance_report(report, console)
+
+    if save:
+        out_path = Path(output_dir)
+        saved = save_compliance_report(report, out_path)
+        console.print(f"\n[green]✓[/green] 리포트 저장: {saved}")
+
+
 if __name__ == "__main__":
     app()

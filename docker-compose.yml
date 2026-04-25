@@ -3,17 +3,41 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile
+      target: production
     container_name: medmkt-api
     env_file: .env
+    environment:
+      - APP_ENV=production
     ports:
       - "${APP_PORT:-8000}:8000"
     volumes:
-      - ./src:/app/src
-      - ./apps:/app/apps
+      # Mount data dir so indexed laws persist across rebuilds
       - ./data:/app/data
       - ./models_cache:/app/models_cache
     depends_on:
       qdrant:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+      target: production
+    container_name: medmkt-web
+    environment:
+      - BACKEND_URL=http://api:8000
+      - NODE_ENV=production
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
         condition: service_healthy
     restart: unless-stopped
 

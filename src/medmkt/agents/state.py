@@ -20,6 +20,9 @@ class AgentState(TypedDict, total=False):
     is_violation: bool
     violations: list[ViolationFinding]
     rewritten_copy: str | None
+    rewrite_attempts: int
+    self_critic_is_violation: bool
+    self_critic_violations: list[ViolationFinding]
     report: dict[str, Any]
     error: str | None
     model_used: str

@@ -1,4 +1,4 @@
-.PHONY: help install sync fmt lint type test run dev docker-up docker-down docker-logs fetch-laws clean
+.PHONY: help install sync fmt lint type test run dev web-install web-dev docker-up docker-up-all docker-down docker-logs fetch-laws demo fly-api fly-web clean
 
 PY := uv run
 APP := apps.api.main:app
@@ -38,6 +38,12 @@ fetch-laws:  ## Download target statutes from law.go.kr.
 info:  ## Show runtime settings (handy on a fresh laptop).
 	$(PY) medmkt info
 
+web-install:  ## Install Next.js web UI dependencies.
+	cd apps/web && npm install
+
+web-dev:  ## Start Next.js dev server on :3000 (requires FastAPI on :8000).
+	cd apps/web && npm run dev
+
 docker-up:  ## Start API + Qdrant containers.
 	docker compose up -d --build
 
@@ -49,6 +55,18 @@ docker-down:  ## Stop all containers.
 
 docker-logs:  ## Follow container logs.
 	docker compose logs -f
+
+portfolio:  ## Generate docs/portfolio.html from Marp markdown.
+	$(PY) python scripts/marp_to_html.py docs/portfolio.md docs/portfolio.html
+
+demo:  ## Start all services and print demo inputs (requires Docker).
+	bash scripts/demo.sh
+
+fly-api:  ## Deploy API to Fly.io (requires flyctl).
+	fly deploy --config infra/fly.toml
+
+fly-web:  ## Deploy Web UI to Fly.io (requires flyctl).
+	fly deploy --config infra/fly-web.toml
 
 clean:  ## Remove caches and build artefacts.
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov build dist *.egg-info

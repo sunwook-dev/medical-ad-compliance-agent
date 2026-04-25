@@ -4,6 +4,37 @@ from __future__ import annotations
 
 from medmkt.schemas.regulation import ViolationFinding
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Category Classifier prompts
+# ──────────────────────────────────────────────────────────────────────────────
+
+CLASSIFICATION_SYSTEM = """\
+당신은 한국 의료/미용 광고 규제 전문가입니다.
+주어진 광고 문구가 어느 제품·서비스 카테고리에 속하는지 분류합니다.
+
+## 카테고리 정의
+
+- medical: 의료기관·의사·수술·치료·진료·처방 관련 (라식, 성형, 한방 포함)
+- medical_device: 의료기기·체외진단기기·보조기구 관련
+- cosmetic: 화장품·기능성화장품·뷰티 제품 관련
+- health_food: 건강기능식품·영양제·건강보조식품 관련
+- unknown: 위 카테고리에 해당하지 않거나 판단 불가
+
+## 출력 형식
+
+반드시 JSON으로만 응답하세요:
+```json
+{"product_category": "medical", "confidence": "high", "reasoning": "분류 근거"}
+```
+confidence: "high" | "medium" | "low"
+"""
+
+CLASSIFICATION_USER = """\
+다음 광고 문구의 제품 카테고리를 분류하세요:
+
+{ad_copy}
+"""
+
 VIOLATION_ANALYSIS_SYSTEM = """\
 당신은 한국 의료광고 법령 전문가입니다.
 주어진 광고 문구와 관련 법령 조항을 검토하여 위반 여부를 판단합니다.

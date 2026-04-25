@@ -119,7 +119,10 @@ def _infer_hierarchy(article: dict[str, Any]) -> dict[str, str | None]:
         "section": article.get("절") or None,
         "sub_section": article.get("관") or None,
     }
-    ref = (article.get("조문참고자료") or "").strip()
+    raw_ref = article.get("조문참고자료") or ""
+    if isinstance(raw_ref, list):
+        raw_ref = " ".join(str(x) for x in raw_ref if x)
+    ref = str(raw_ref).strip()
     if ref:
         for token in ref.split():
             if token.endswith("편") and not out["part"]:
@@ -140,7 +143,7 @@ def parse_law_payload(payload: dict[str, Any]) -> list[LawArticle]:
     indexers can choose chunk granularity without re-parsing.
     """
     if "법령" not in payload:
-        raise ValueError("Missing '법령' root — is this a DRF law payload?")
+        raise ValueError("Missing '법령' root - is this a DRF law payload?")
     root = payload["법령"]
     basic = root.get("기본정보") or {}
 

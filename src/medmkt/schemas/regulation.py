@@ -83,5 +83,6 @@ class ViolationReport(BaseModel):
     overall_verdict: Literal["pass", "warn", "fail"]
     rewritten_copy: str | None = None
     evaluated_with: str = Field(..., description="model/agent identifier")
+    rewrite_attempts: int | None = None
     latency_ms: int | None = None
     token_usage: dict[str, int] | None = None

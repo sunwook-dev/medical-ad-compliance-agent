@@ -1,0 +1,47 @@
+# Fly.io configuration — medmkt API
+# Deploy: fly deploy --config infra/fly.toml
+#
+# Required secrets (set once with `fly secrets set`):
+#   ANTHROPIC_API_KEY=sk-ant-...
+#   LAW_API_OC=<your-id>
+#   LANGSMITH_API_KEY=<optional>
+
+app = "medmkt-api"
+primary_region = "nrt"  # Tokyo — closest to Korea
+
+[build]
+  dockerfile = "infra/Dockerfile"
+  target = "production"
+
+[env]
+  APP_ENV        = "production"
+  PORT           = "8000"
+  CLOUD_MODEL    = "claude-haiku-4-5-20251001"
+  QDRANT_URL     = "http://localhost:6333"
+  LOG_LEVEL      = "INFO"
+
+[http_service]
+  internal_port        = 8000
+  force_https          = true
+  auto_stop_machines   = true
+  auto_start_machines  = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type       = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "512mb"
+
+[checks]
+  [checks.health]
+    type         = "http"
+    interval     = "30s"
+    timeout      = "5s"
+    grace_period = "20s"
+    method       = "get"
+    path         = "/health"
+    port         = 8000
