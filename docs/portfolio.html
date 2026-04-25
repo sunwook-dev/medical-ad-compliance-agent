@@ -65,10 +65,7 @@ body {
 .slide.cover {
     background: linear-gradient(135deg, #0b1630 0%, #1a3a7c 50%, #0e5f87 100%);
 }
-.slide.cover .slide-header {
-    background: rgba(255,255,255,0.07);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-}
+.slide.cover .slide-header { display: none; }
 .slide.cover .slide-body { justify-content: center; padding: 2rem 3.5rem; }
 
 .cover-eyebrow {
@@ -250,7 +247,7 @@ img.screenshot {
 </head>
 <body>
 <section class="slide cover"><div class="slide-header">의료 마케팅 AI 어시스턴트</div><div class="slide-body">
-<div class="cover-eyebrow">Portfolio · 2026 · TechLabs 지원</div>
+<div class="cover-eyebrow">Portfolio</div>
 <div class="cover-title">의료 마케팅 AI 어시스턴트</div>
 <div class="cover-subtitle">
   LangGraph 멀티 에이전트 &times; 계층적 하이브리드 RAG &times; 자기 비평 루프<br>
@@ -694,10 +691,6 @@ def should_retry_rewrite(state: AgentState) -> str:
 <div style="display:flex;flex-direction:column;justify-content:center;height:100%;gap:0">
   <div class="cover-eyebrow" style="color:var(--sky)">Thank you</div>
   <div class="cover-title" style="font-size:3rem;margin-bottom:0.8rem">감사합니다</div>
-  <div class="cover-subtitle" style="font-size:1.1rem;margin-bottom:2.5rem">
-    이 프로젝트는 TechLabs 디지털 헬스케어 AdTech 팀과 함께<br>
-    실제 의료 광고 검수 파이프라인을 만들어 나가고 싶다는 포부로 제작했습니다.
-  </div>
   <div class="cover-divider"></div>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:0.6rem 1.5rem;margin-top:1rem;align-items:center">
     <span style="color:#94a3b8;font-size:0.9rem;font-weight:600">이름</span>
